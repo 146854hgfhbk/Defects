@@ -87,10 +87,14 @@ Current state of the 850 cases on the reference host:
 |---|---:|---|
 | `READY` | 759 | every required probe passed |
 | `READY_WITH_SHIMS` | 57 | Swift: the dependency snapshot is an external asset, or the image id differs after a local rebuild |
-| `BLOCKED_ENV` | 34 | Perl: the declared `perl-defects4j/runtime-*` image is not present |
+| `BLOCKED_ENV` | 34 | Perl: the case names a build-host-local `perl-defects4j/runtime-*:local` image that no registry distributes |
 
-The 34 Perl rows are a real finding: those cases were previously scored on a host
-Perl while declaring a container image.
+The 34 Perl rows are a known gap in the dataset, not a host misconfiguration.
+`images/manifest.json` on Hugging Face declares 250 images and covers only ArkTS
+(50, device), Elixir (100) and Swift (100); there is no Perl entry. The four
+`perl-defects4j/runtime-*:local` tags those cases reference exist only on the
+machine that built them, and `images/build/` ships no Perl Dockerfile. Reporting
+them as `BLOCKED_ENV` is the intended behaviour: they cannot run as declared.
 
 ## Runner copies in `scripts/envfix/`
 
