@@ -1,0 +1,94 @@
+{
+ "budget": {
+  "compile_s": 900,
+  "rss_mb": 4096,
+  "test_s": 900,
+  "wall_s": 5400
+ },
+ "build_env": {
+  "env": {
+   "AUTOMATED_TESTING": "1",
+   "D4X_PERL_DERIVE_BUILD": "1",
+   "D4X_PERL_DERIVE_CMD": "1",
+   "D4X_PERL_MAKE_ARGS": "DEFINE=\"-Wno-error=declaration-after-statement\"",
+   "LANG": "C",
+   "LC_ALL": "C",
+   "PERL5LIB": "lib"
+  },
+  "forbid": []
+ },
+ "case_id": "PERL-188",
+ "checks": [
+  {
+   "digest": "sha256:ba684dacb39a922febd9677e609320f6753790c1ed2bbfeadc10a59b75ac61cf",
+   "digest_severity": "required",
+   "id": "image:digest",
+   "image": "docker.1ms.run/library/perl:5.24",
+   "kind": "docker_image",
+   "message": "pinned image digest is not present locally",
+   "severity": "required",
+   "timeout_s": 30
+  },
+  {
+   "cmd": "perl -e 'print $^V'",
+   "expect": "v5\\.\\d+",
+   "id": "image:runtime",
+   "image": "docker.1ms.run/library/perl:5.24",
+   "kind": "docker_run",
+   "message": "image runtime version does not match the case pin",
+   "severity": "required",
+   "timeout_s": 60
+  },
+  {
+   "id": "isolation:absolute-symlinks",
+   "kind": "symlink",
+   "message": "case contains absolute symlinks that only resolve on the author host",
+   "path": ".",
+   "severity": "advisory",
+   "timeout_s": 10
+  },
+  {
+   "expect": "100",
+   "id": "disk:free",
+   "kind": "disk",
+   "message": "less than the configured free-space floor",
+   "severity": "required",
+   "timeout_s": 10
+  }
+ ],
+ "derived_from": {
+  "builder": "d4xenv.build_manifests@1",
+  "case_json_sha256": "9647ab6262f6c76f0d654f9e290c3e8d01d52a297e7a040c5f95d0520cc55cfe"
+ },
+ "determinism": {
+  "flaky_prone": false,
+  "repeat": 1,
+  "retries": 0,
+  "seed": null,
+  "seed_env": null
+ },
+ "isolation": {
+  "container": true,
+  "needs_absolute_paths": true,
+  "needs_git_metadata": false,
+  "nofile": 65536
+ },
+ "language": "perl",
+ "network": {
+  "mode": "offline",
+  "proxy": {
+   "mode": "none"
+  },
+  "required_hosts": []
+ },
+ "schema_version": 1,
+ "toolchain": {
+  "image": {
+   "digest": "sha256:ba684dacb39a922febd9677e609320f6753790c1ed2bbfeadc10a59b75ac61cf",
+   "digest_severity": "required",
+   "expect": "v5\\.\\d+",
+   "probe": "perl -e 'print $^V'",
+   "ref": "docker.1ms.run/library/perl:5.24"
+  }
+ }
+}

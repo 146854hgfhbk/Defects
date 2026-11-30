@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://defects4x.dev/schema/environment-manifest-1.json",
+  "title": "Defects4X per-case environment manifest",
+  "description": "Machine-executable environment contract for one benchmark case. The runner reads this instead of hard-coding per-language settings, so the environment a case needs is declared, probeable and auditable.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "case_id", "language", "toolchain", "network",
+               "isolation", "budget", "determinism", "checks"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "language": {
+      "enum": ["dart", "elixir", "julia", "kotlin", "lua", "perl", "r", "swift", "arkts"]
+    },
+    "derived_from": {
+      "type": "object",
+      "description": "Provenance of this manifest so it can be regenerated and diffed.",
+      "properties": {
+        "case_json_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "builder": {"type": "string"},
+        "built_at": {"type": "string"}
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "description": "Hard requirements. A missing item is ENV_TOOLCHAIN, never a model failure.",
+      "additionalProperties": false,
+      "properties": {
+        "jdk": {
+          "type": "object",
+          "required": ["version"],
+          "properties": {
+            "version": {"type": "string"},
+            "path_hint": {"type": "string", "description": "Directory name under the toolchain root."},
+            "probe": {"type": "string", "description": "Shell command whose stdout is compared."},
+            "expect": {"type": "string", "description": "Regex the probe output must match."}
+          }
+        },
+        "gradle": {
+          "type": "object",
+          "properties": {
+            "version": {"type": "string"},
+            "distribution_sha256": {"type": "string"},
+            "user_home_hint": {"type": "string"},
+            "read_only_dep_cache": {"type": "boolean"},
+            "probe": {"type": "string"},
+            "expect": {"type": "string"}
+          }
+        },
+        "image": {
+          "type": "object",
+          "description": "Container image the case pins. digest is authoritative.",
+          "properties": {
+            "ref": {"type": "string"},
+            "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+            "probe": {"type": "string"},
+            "expect": {"type": "string"}
+          }
+        },
+        "runtime": {
+          "type": "object",
+          "description": "Interpreter/SDK version for non-container languages.",
+          "properties": {
+            "name": {"type": "string"},
+            "version": {"type": "string"},
+            "path_hint": {"type": "string"},
+            "probe": {"type": "string"},
+            "expect": {"type": "string"}
+          }
+        },
+        "device": {
+          "type": "object",
+          "description": "A device or emulator the case needs; not a network host.",
+          "properties": {
+            "kind": {"enum": ["emulator", "physical"]},
+            "image": {"type": "string"}
+          }
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "required_hosts"],
+      "properties": {
+        "mode": {
+          "enum": ["offline", "pre_resolve", "live"],
+          "description": "offline: --network none throughout. pre_resolve: network only during preparation, then none. live: the test itself reaches out (excluded from scoring or replayed)."
+        },
+        "required_hosts": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Hosts that must be reachable at run time. Non-empty forbids --network none."
+        },
+        "snapshot": {
+          "type": "object",
+          "properties": {
+            "path": {"type": "string"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "kind": {"type": "string", "description": "dependency_cache | package_resolved | npm_cache | repo_bundle"}
+          }
+        },
+        "proxy": {
+          "description": "Proxy policy, independent of network.mode:\n  none     — strip every proxy variable (a dead local proxy must not leak in)\n  host     — inherit the host's proxy configuration (build genuinely needs one)\n  explicit — use the address given in `address`",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode"],
+              "properties": {
+                "mode": {"enum": ["none", "host", "explicit"]},
+                "address": {"type": "string"}
+              }
+            },
+            {
+              "enum": ["forbidden", "allowed"],
+              "description": "Legacy string form; readers treat 'forbidden' as mode=none."
+            }
+          ]
+        }
+      }
+    },
+    "build_env": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "env": {
+          "type": "object",
+          "additionalProperties": {"type": "string"},
+          "description": "Environment variables that change the build product and must be set explicitly."
+        },
+        "forbid": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Keys that must NOT be present or set (glob allowed), e.g. systemProp.*proxy."
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container": {"type": "boolean"},
+        "needs_git_metadata": {
+          "type": "boolean",
+          "description": "True when the tree is a git worktree and .git points outside it; the runner must bind the real gitdir into the container."
+        },
+        "needs_absolute_paths": {
+          "type": "boolean",
+          "description": "True when the case contains absolute symlinks that only resolve on the author's machine."
+        },
+        "requires_device": {
+          "type": "boolean",
+          "description": "True when the case needs an emulator or physical device to run at all."
+        },
+        "nofile": {"type": "integer", "minimum": 1024}
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compile_s", "test_s"],
+      "properties": {
+        "compile_s": {"type": "integer", "minimum": 1},
+        "test_s": {"type": "integer", "minimum": 1},
+        "wall_s": {"type": "integer", "minimum": 1},
+        "rss_mb": {"type": "integer", "minimum": 64}
+      }
+    },
+    "determinism": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seed_env": {"type": ["string", "null"]},
+        "seed": {"type": ["string", "null"]},
+        "retries": {"type": "integer", "minimum": 0},
+        "flaky_prone": {"type": "boolean"},
+        "repeat": {"type": "integer", "minimum": 1, "description": "How many independent runs to aggregate for flaky_prone cases."},
+        "notes": {"type": "string"}
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "Expanded, individually executable probes used by `d4x doctor`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "severity"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {
+            "enum": ["command", "docker_image", "docker_run", "http", "file_sha256",
+                     "symlink", "git_layout", "env_absent", "env_present", "disk"]
+          },
+          "severity": {"enum": ["required", "advisory"]},
+          "digest_severity": {
+            "enum": ["required", "advisory"],
+            "description": "Override for the digest comparison: a registry pin must match exactly, a reference-host image id may differ after a local rebuild."
+          },
+          "cmd": {"type": "string"},
+          "image": {"type": "string"},
+          "digest": {"type": "string"},
+          "url": {"type": "string"},
+          "path": {"type": "string"},
+          "sha256": {"type": "string"},
+          "expect": {"type": "string"},
+          "timeout_s": {"type": "integer", "minimum": 1},
+          "message": {"type": "string", "description": "Shown when the check fails."}
+        }
+      }
+    }
+  }
+}
