@@ -1,0 +1,104 @@
+{
+ "budget": {
+  "compile_s": 3600,
+  "rss_mb": 4096,
+  "test_s": 2400,
+  "wall_s": 5400
+ },
+ "build_env": {
+  "env": {
+   "D4X_SWIFT_RESOLVE_ATTEMPTS": "3"
+  },
+  "forbid": []
+ },
+ "case_id": "SWIFT-D039",
+ "checks": [
+  {
+   "digest": "sha256:e41298db66d39df2c32eb783c8a3ee290dea4dec4bde9309da0687190d37e247",
+   "digest_severity": "advisory",
+   "id": "image:digest",
+   "image": "swift-defects-validation:6.2.3-recovered-20260906-v3-sqlite",
+   "kind": "docker_image",
+   "message": "pinned image digest is not present locally",
+   "severity": "required",
+   "timeout_s": 30
+  },
+  {
+   "cmd": "swift --version",
+   "expect": "Swift version",
+   "id": "image:runtime",
+   "image": "swift-defects-validation:6.2.3-recovered-20260906-v3-sqlite",
+   "kind": "docker_run",
+   "message": "image runtime version does not match the case pin",
+   "severity": "required",
+   "timeout_s": 60
+  },
+  {
+   "id": "snapshot:sha256",
+   "kind": "file_sha256",
+   "message": "dependency snapshot is missing or its hash changed",
+   "path": "environment/dependency-cache.tar.gz",
+   "severity": "advisory",
+   "sha256": "d636e780212f4b9385f5a56e597ec0c7a44a2db4735a7418f7e34f115681b912",
+   "timeout_s": 120
+  },
+  {
+   "id": "git:worktree-gitdir",
+   "kind": "git_layout",
+   "message": ".git points at a host path; the runner must bind the gitdir into the container",
+   "path": ".",
+   "severity": "advisory",
+   "timeout_s": 10
+  },
+  {
+   "expect": "100",
+   "id": "disk:free",
+   "kind": "disk",
+   "message": "less than the configured free-space floor",
+   "severity": "required",
+   "timeout_s": 10
+  }
+ ],
+ "derived_from": {
+  "builder": "d4xenv.build_manifests@1",
+  "case_json_sha256": "36d70e623a2874e8a72144f9b3f41ae085ee624b0173478b8256a36273b48394"
+ },
+ "determinism": {
+  "flaky_prone": false,
+  "notes": "network only during package resolve",
+  "repeat": 1,
+  "retries": 1,
+  "seed": null,
+  "seed_env": null
+ },
+ "isolation": {
+  "container": true,
+  "needs_absolute_paths": false,
+  "needs_git_metadata": true,
+  "nofile": 65536
+ },
+ "language": "swift",
+ "network": {
+  "mode": "pre_resolve",
+  "proxy": {
+   "mode": "host"
+  },
+  "required_hosts": [],
+  "snapshot": {
+   "external": true,
+   "kind": "dependency_cache",
+   "path": "environment/dependency-cache.tar.gz",
+   "sha256": "d636e780212f4b9385f5a56e597ec0c7a44a2db4735a7418f7e34f115681b912"
+  }
+ },
+ "schema_version": 1,
+ "toolchain": {
+  "image": {
+   "digest": "sha256:e41298db66d39df2c32eb783c8a3ee290dea4dec4bde9309da0687190d37e247",
+   "digest_severity": "advisory",
+   "expect": "Swift version",
+   "probe": "swift --version",
+   "ref": "swift-defects-validation:6.2.3-recovered-20260906-v3-sqlite"
+  }
+ }
+}

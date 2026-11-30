@@ -1,0 +1,89 @@
+{
+ "budget": {
+  "compile_s": 3600,
+  "rss_mb": 4096,
+  "test_s": 2400,
+  "wall_s": 5400
+ },
+ "build_env": {
+  "env": {
+   "D4X_SWIFT_RESOLVE_ATTEMPTS": "3"
+  },
+  "forbid": []
+ },
+ "case_id": "SWIFT-D080",
+ "checks": [
+  {
+   "digest": "sha256:c45a517d97b7491cf1281f04324684ca1957d5344ea8cecd6aef9c4616314f69",
+   "digest_severity": "advisory",
+   "id": "image:digest",
+   "image": "swift-defects-validation:5.10.1-restored-20260908",
+   "kind": "docker_image",
+   "message": "pinned image digest is not present locally",
+   "severity": "required",
+   "timeout_s": 30
+  },
+  {
+   "cmd": "swift --version",
+   "expect": "Swift version",
+   "id": "image:runtime",
+   "image": "swift-defects-validation:5.10.1-restored-20260908",
+   "kind": "docker_run",
+   "message": "image runtime version does not match the case pin",
+   "severity": "required",
+   "timeout_s": 60
+  },
+  {
+   "id": "git:worktree-gitdir",
+   "kind": "git_layout",
+   "message": ".git points at a host path; the runner must bind the gitdir into the container",
+   "path": ".",
+   "severity": "advisory",
+   "timeout_s": 10
+  },
+  {
+   "expect": "100",
+   "id": "disk:free",
+   "kind": "disk",
+   "message": "less than the configured free-space floor",
+   "severity": "required",
+   "timeout_s": 10
+  }
+ ],
+ "derived_from": {
+  "builder": "d4xenv.build_manifests@1",
+  "case_json_sha256": "021dc13e5f0f2487b0dbfa196329b45d6f77de8c5d95b66ec58514eaebeeb46b"
+ },
+ "determinism": {
+  "flaky_prone": false,
+  "notes": "network only during package resolve",
+  "repeat": 1,
+  "retries": 1,
+  "seed": null,
+  "seed_env": null
+ },
+ "isolation": {
+  "container": true,
+  "needs_absolute_paths": false,
+  "needs_git_metadata": true,
+  "nofile": 65536
+ },
+ "language": "swift",
+ "network": {
+  "mode": "pre_resolve",
+  "proxy": {
+   "mode": "host"
+  },
+  "required_hosts": []
+ },
+ "schema_version": 1,
+ "toolchain": {
+  "image": {
+   "digest": "sha256:c45a517d97b7491cf1281f04324684ca1957d5344ea8cecd6aef9c4616314f69",
+   "digest_severity": "advisory",
+   "expect": "Swift version",
+   "probe": "swift --version",
+   "ref": "swift-defects-validation:5.10.1-restored-20260908"
+  }
+ }
+}

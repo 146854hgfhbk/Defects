@@ -1,0 +1,99 @@
+{
+ "budget": {
+  "compile_s": 5400,
+  "rss_mb": 4096,
+  "test_s": 1800,
+  "wall_s": 9000
+ },
+ "build_env": {
+  "env": {
+   "ANDROID_HOME": "/home/yifeipei/d4x/android-sdk",
+   "ANDROID_SDK_ROOT": "/home/yifeipei/d4x/android-sdk",
+   "GRADLE_RO_DEP_CACHE": "/home/yifeipei/d4x/gradle-home/caches",
+   "KOTLIN_DAEMON_JVMARGS": "-XX:-UseParallelGC -Xmx4g",
+   "ORG_GRADLE_CACHING": "false",
+   "ORG_GRADLE_CONFIGURATION_CACHE": "false"
+  },
+  "forbid": [
+   "systemProp.*proxy*",
+   "org.gradle.caching=true"
+  ]
+ },
+ "case_id": "KOTLIN-228",
+ "checks": [
+  {
+   "cmd": "/home/yifeipei/d4x/jdk-17/bin/java -version",
+   "expect": "version \"",
+   "id": "jdk:17",
+   "kind": "command",
+   "message": "JDK 17 not usable at the declared path",
+   "severity": "required",
+   "timeout_s": 30
+  },
+  {
+   "expect": "absent",
+   "id": "gradle:8.2",
+   "kind": "file_sha256",
+   "message": "private Gradle home must not carry a shared gradle.properties",
+   "path": "/home/yifeipei/d4x/gradle-home-separate/gradle.properties",
+   "severity": "advisory",
+   "timeout_s": 10
+  },
+  {
+   "expect": "http_proxy,https_proxy,HTTP_PROXY,HTTPS_PROXY,http.nonProxyHosts",
+   "id": "gradle:proxy-forbidden",
+   "kind": "env_absent",
+   "message": "a host-level proxy would leak into the build",
+   "severity": "required",
+   "timeout_s": 5
+  },
+  {
+   "expect": "100",
+   "id": "disk:free",
+   "kind": "disk",
+   "message": "less than the configured free-space floor",
+   "severity": "required",
+   "timeout_s": 10
+  }
+ ],
+ "derived_from": {
+  "builder": "d4xenv.build_manifests@1",
+  "case_json_sha256": "5f257b4cd726b34d40331402e506b60dc76c7566430caf5e398bf112b581f5ad"
+ },
+ "determinism": {
+  "flaky_prone": false,
+  "notes": "trigger names may carry a trailing '*' wildcard",
+  "repeat": 1,
+  "retries": 0,
+  "seed": null,
+  "seed_env": null
+ },
+ "isolation": {
+  "container": false,
+  "needs_absolute_paths": false,
+  "needs_git_metadata": false,
+  "nofile": 65536
+ },
+ "language": "kotlin",
+ "network": {
+  "mode": "pre_resolve",
+  "proxy": {
+   "mode": "host"
+  },
+  "required_hosts": []
+ },
+ "schema_version": 1,
+ "toolchain": {
+  "gradle": {
+   "read_only_dep_cache": true,
+   "user_home_hint": "gradle-home-separate",
+   "version": "8.2"
+  },
+  "jdk": {
+   "expect": "version \"",
+   "path_hint": "jdk-17",
+   "probe": "java -version",
+   "version": "17"
+  }
+ }
+}

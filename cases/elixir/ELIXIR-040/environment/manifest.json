@@ -1,0 +1,81 @@
+{
+ "budget": {
+  "compile_s": 2400,
+  "rss_mb": 4096,
+  "test_s": 1800,
+  "wall_s": 5400
+ },
+ "build_env": {
+  "env": {
+   "D4X_ELIXIR_COMPILE_ENV": "test",
+   "D4X_ELIXIR_SEED": "0"
+  },
+  "forbid": []
+ },
+ "case_id": "ELIXIR-040",
+ "checks": [
+  {
+   "digest": "",
+   "digest_severity": "required",
+   "id": "image:digest",
+   "image": "docker.io/swerebenchv2/elixirmoney-money:240-eee8550",
+   "kind": "docker_image",
+   "message": "pinned image digest is not present locally",
+   "severity": "required",
+   "timeout_s": 30
+  },
+  {
+   "cmd": "elixir --version",
+   "expect": "Elixir \\d+\\.\\d+",
+   "id": "image:runtime",
+   "image": "docker.io/swerebenchv2/elixirmoney-money:240-eee8550",
+   "kind": "docker_run",
+   "message": "image runtime version does not match the case pin",
+   "severity": "required",
+   "timeout_s": 60
+  },
+  {
+   "expect": "100",
+   "id": "disk:free",
+   "kind": "disk",
+   "message": "less than the configured free-space floor",
+   "severity": "required",
+   "timeout_s": 10
+  }
+ ],
+ "derived_from": {
+  "builder": "d4xenv.build_manifests@1",
+  "case_json_sha256": "7a829c37d990f5dfb5f60933695ed85f6bf9bc499c39b17e2ee77a14b5290b8d"
+ },
+ "determinism": {
+  "flaky_prone": true,
+  "notes": "one isolated netns per run avoids port reuse",
+  "repeat": 3,
+  "retries": 1,
+  "seed": "0",
+  "seed_env": "D4X_ELIXIR_SEED"
+ },
+ "isolation": {
+  "container": true,
+  "needs_absolute_paths": false,
+  "needs_git_metadata": false,
+  "nofile": 65536
+ },
+ "language": "elixir",
+ "network": {
+  "mode": "pre_resolve",
+  "proxy": {
+   "mode": "host"
+  },
+  "required_hosts": []
+ },
+ "schema_version": 1,
+ "toolchain": {
+  "image": {
+   "digest_severity": "required",
+   "expect": "Elixir \\d+\\.\\d+",
+   "probe": "elixir --version",
+   "ref": "docker.io/swerebenchv2/elixirmoney-money:240-eee8550"
+  }
+ }
+}
